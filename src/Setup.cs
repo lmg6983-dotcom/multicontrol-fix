@@ -7,11 +7,11 @@ using System; using System.Diagnostics; using System.Drawing; using System.IO; u
 
 [assembly: AssemblyTitle("MultiControlFix Setup")]
 [assembly: AssemblyProduct("MultiControlFix")]
-[assembly: AssemblyVersion("2.0.1.0")]
-[assembly: AssemblyFileVersion("2.0.1.0")]
+[assembly: AssemblyVersion("2.0.2.0")]
+[assembly: AssemblyFileVersion("2.0.2.0")]
 
 static class Setup {
-  const string Title = "MultiControlFix 설치", Version = "2.0.1", SetupName = "MultiControlFix-Setup.exe";
+  const string Title = "MultiControlFix 설치", Version = "2.0.2", SetupName = "MultiControlFix-Setup.exe";
   static readonly string[] Files = { "MultiControlFix.exe", "install.ps1", "uninstall.ps1", "hardware-id.ps1", "LICENSE" };
   static string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MultiControlFix"), task = "MultiControlFix";
   static bool noStart;
@@ -56,7 +56,7 @@ static class Setup {
   static void Install() {
     Extract();
     Run("install.ps1", "-InstallDir \"" + dir + "\" -TaskName \"" + task + "\"" + (noStart ? " -NoStart" : ""));
-    File.Delete(Path.Combine(dir, @"dist\MultiControlFix.exe")); Directory.Delete(Path.Combine(dir, "dist"));
+    File.Delete(Path.Combine(dir, @"dist\MultiControlFix.exe")); try { Directory.Delete(Path.Combine(dir, "dist")); } catch (IOException) { }   // something else is in it
     File.Delete(Path.Combine(dir, "install.ps1"));
     using (var k = Registry.CurrentUser.CreateSubKey(UninstallKey)) {
       var un = "\"" + Path.Combine(dir, SetupName) + "\" /uninstall /task \"" + task + "\"";
@@ -68,13 +68,15 @@ static class Setup {
   }
 
   static void Uninstall(bool restoreId) {
-    dir = Path.GetDirectoryName(Application.ExecutablePath);
+    // Also works from a downloaded copy of this file: the registry knows where the program is.
+    using (var k = Registry.CurrentUser.OpenSubKey(UninstallKey)) dir = (k == null ? null : k.GetValue("InstallLocation") as string) ?? Path.GetDirectoryName(Application.ExecutablePath);
+    var self = Path.Combine(dir, SetupName);
     if (restoreId) Run("hardware-id.ps1", "-Action Restore");   // first: if it is refused, nothing has been removed yet
     Run("uninstall.ps1", "-InstallDir \"" + dir + "\" -TaskName \"" + task + "\"");
     foreach (var f in new[] { "uninstall.ps1", "hardware-id.ps1", "LICENSE" }) File.Delete(Path.Combine(dir, f));
     Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false);
     // A running program cannot delete itself. rmdir without /s removes the folder only when it is empty.
-    Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/c \"ping -n 3 127.0.0.1 >nul & del \"" + Application.ExecutablePath + "\" & rmdir \"" + dir + "\"\"") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetTempPath() });
+    Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/c \"ping -n 3 127.0.0.1 >nul & del \"" + self + "\" & rmdir \"" + dir + "\"\"") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetTempPath() });
   }
 
   [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetProcessDPIAware();

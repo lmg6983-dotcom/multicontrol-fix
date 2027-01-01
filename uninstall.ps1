@@ -9,7 +9,9 @@ foreach ($t in "$TaskName Watch", "$TaskName Auto") {
 }
 Get-Process MultiControlFix -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } | Stop-Process -Force -Confirm:$false
 Start-Sleep -Milliseconds 500
-foreach ($f in 'MultiControlFix.exe', 'log.txt', 'log.txt.old') {
+# Stopping the watcher in the middle of a reset would leave Bluetooth and Wi-Fi off.
+if ((Test-Path "$InstallDir\reset-pending.txt") -and (Test-Path $exe)) { Start-Process $exe -ArgumentList 'finish' -Wait }
+foreach ($f in 'MultiControlFix.exe', 'log.txt', 'log.txt.old', 'reset-pending.txt') {
     $p = Join-Path $InstallDir $f
     if (Test-Path $p) { Remove-Item $p -Force -Confirm:$false }
 }
