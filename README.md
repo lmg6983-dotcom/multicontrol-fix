@@ -61,9 +61,9 @@ TP-Link Archer TX10UB Nano는 리얼텍 칩을 TP-Link 번호로 표시해, 갤�
 | Windows | 11, 64비트 |
 | 갤럭시 커넥트 / 멀티 컨트롤 | 4.6.1327.0 / 2.7.1300.0 |
 
-- 2.0.0의 감지 방식은 개발 중 실제 멈춤을 두 번 알아챘습니다.
-- 그때 드러난 복구 순서 문제를 고쳤습니다. 고친 복구는 정상 상태의 동글에서는 확인했지만, **실제로 멈춘 동글에서는 아직 확인하지 못했습니다.**
-- 하드웨어 ID 설정은 임시 레지스트리 키에서만 시험했습니다. **관리자 권한으로 실제 장치에 적용하고 되돌리는 것은 아직 확인하지 못했습니다.**
+- 실제 멈춤을 세 번 알아챘습니다. 처음 두 번은 복구 순서 문제로 오류가 났고, 이를 고친 2.0.0이 **세 번째 멈춤을 자동으로 복구했습니다.** 감지부터 복구까지 약 1분 걸렸습니다.
+- 하드웨어 ID를 유지하는 예약 작업은 실제 PC에 등록되고 실행되는 것을 확인했습니다.
+- 그 PC에는 값이 이미 적용돼 있어서, **실제 장치의 값을 새로 쓰거나 되돌리는 것은 아직 확인하지 못했습니다.** 이 부분은 임시 레지스트리 키에서만 시험했습니다.
 
 ## 알아두실 점
 
@@ -97,7 +97,7 @@ The watcher follows the Galaxy Connect log, listens for BLE packets for 8 second
 - **Uninstall:** Settings → Apps → Installed apps.
 - **Optional hardware ID setting:** adds the Realtek ID in front of the TP-Link dongle's `HardwareID` lists, for PCs where Galaxy Connect does not recognise the dongle. Needs administrator rights, installs a SYSTEM scheduled task that keeps it applied, and can be undone.
 - **Side effect:** every Bluetooth and Wi-Fi connection drops during a reset, and Wi-Fi may not reconnect by itself.
-- **Status:** the detection caught two real hangs during development. The corrected reset has worked on a responsive dongle but has not yet been seen on a hung one. The hardware ID setting has only been tested on a throwaway registry key, not on the real device entries.
+- **Status:** the detection caught three real hangs. The first two resets failed because of an ordering problem; 2.0.0 fixes it and recovered the third in about a minute. The hardware ID task registers and runs on a real PC, but writing or restoring the values has only been tested on a throwaway registry key.
 
 Unofficial. Not affiliated with Samsung, TP-Link or Realtek.
 
