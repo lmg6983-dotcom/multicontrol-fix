@@ -47,11 +47,22 @@ if ($Worker) {
     return
 }
 
+# Without administrator rights Windows hides a SYSTEM task, but it answers "access denied" (0x80070005) instead of "not found".
+function Test-KeepTask {
+    $service = New-Object -ComObject Schedule.Service
+    $service.Connect()
+    try { $null = $service.GetFolder('\').GetTask($task); return $true } catch {
+        $e = $_.Exception
+        while ($e.InnerException) { $e = $e.InnerException }
+        return $e.HResult -eq -2147024891
+    }
+}
+
 function Show-Status {
     $entries = @(Get-DongleEntry)
     if (-not $entries) { Write-Host 'TP-Link Archer TX10UB Nano (VID_3625 PID_010B) was not found on this PC.'; return }
     foreach ($e in $entries) { Write-Host ('{0,-24} {1}' -f $e.Name, $(if ($e.Applied) { 'applied' } else { 'not applied' })) }
-    Write-Host ('Kept applied by task:    {0}' -f [bool](Get-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue))
+    Write-Host ('Kept applied by task:    {0}' -f (Test-KeepTask))
 }
 
 if ($Action -eq 'Status') { Show-Status; return }

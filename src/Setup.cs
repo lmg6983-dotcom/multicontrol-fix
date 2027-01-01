@@ -7,11 +7,11 @@ using System; using System.Diagnostics; using System.Drawing; using System.IO; u
 
 [assembly: AssemblyTitle("MultiControlFix Setup")]
 [assembly: AssemblyProduct("MultiControlFix")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.0.1.0")]
+[assembly: AssemblyFileVersion("2.0.1.0")]
 
 static class Setup {
-  const string Title = "MultiControlFix 설치", Version = "2.0.0", SetupName = "MultiControlFix-Setup.exe";
+  const string Title = "MultiControlFix 설치", Version = "2.0.1", SetupName = "MultiControlFix-Setup.exe";
   static readonly string[] Files = { "MultiControlFix.exe", "install.ps1", "uninstall.ps1", "hardware-id.ps1", "LICENSE" };
   static string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MultiControlFix"), task = "MultiControlFix";
   static bool noStart;
